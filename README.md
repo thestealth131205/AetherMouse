@@ -42,6 +42,24 @@ Die Umschaltung erfolgt automatisch über AetherRGB (Prozesserkennung → Vendor
 → Dongle → ESB-ACK an die Maus), inklusive Heartbeat und automatischem Fallback auf
 Eco-Mode bei Verbindungsverlust.
 
+## Aktive Aim-Korrektur
+
+AetherMouse kann individuelles Over-/Undershoot ausgleichen — also die systematische
+Tendenz, mit der eigenen Hand/dem eigenen Sensor-Setup regelmäßig zu weit oder zu kurz
+vor einem Ziel zu landen:
+
+1. **Vermessen** — über AetherRGB läuft eine Test-Shot-Routine mit definierten Zielreizen;
+   dabei wird der tatsächlich ausgeführte Maus-Weg mit dem Soll-Weg verglichen.
+2. **Profil berechnen** — daraus entsteht ein individuelles Korrekturprofil (je Achse und
+   Geschwindigkeit), das Over- bzw. Undershoot kompensiert.
+3. **Auf der Maus speichern** — das Profil wird einmalig auf die Maus übertragen und dort
+   dauerhaft abgelegt.
+4. **Echtzeit-Korrektur** — die Maus-Firmware wendet das Profil direkt auf die rohen
+   Sensor-Daten an, noch bevor sie gesendet werden — läuft autonom im 8-kHz-Pfad, auch ohne
+   aktive AetherRGB-Verbindung.
+
+Verwaltet, kalibriert und aktiviert wird die Aim-Korrektur komplett über AetherRGB.
+
 ## Repository-Struktur
 
 ```

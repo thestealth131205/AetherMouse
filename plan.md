@@ -43,6 +43,25 @@ ausgelassenen Funktionen) für eine selbstgebaute 2,4-GHz-Wireless-Gaming-Maus m
    - Dongle bettet den aktuellen Status-Byte-Payload in das ESB-ACK an die Maus ein.
    - **Watchdog / Fallback:** Bleibt der Heartbeat aus (Crash, Shutdown, App geschlossen), fällt
      die Maus nach 5 Sekunden automatisch auf Desktop/Eco zurück.
+4. **Aktive Aim-Korrektur (Closed-Loop-Kalibrierung gegen Over-/Undershoot):**
+   - Zweck: individuelle Kompensation von Sensor-/Hand-bedingtem Over- bzw. Undershoot
+     (Bewegung landet systematisch zu weit oder zu kurz vor dem Ziel), nicht nur generisches
+     Sensor-Tuning.
+   - **Vermessung (AetherRGB, Host-seitig):** Test-Shot-Routine mit definierten Zielreizen
+     (feste Distanzen/Winkel am Bildschirm); AetherRGB zeichnet pro Durchgang Soll-Weg vs.
+     tatsächlich ausgeführten Maus-Weg (aus den rohen, unkorrigierten Sensor-Deltas) auf und
+     leitet daraus ein Korrekturprofil ab (Skalierungskurve je Geschwindigkeits-/
+     Beschleunigungs-Bucket, getrennt für X/Y, inkl. Vorzeichen für Over- vs. Undershoot).
+   - **Speicherung auf der Maus:** Das fertige Korrekturprofil wird einmalig per Vendor-HID
+     über Dongle/ESB auf die Maus übertragen und dort nichtflüchtig (Flash/NVM im nRF52840)
+     abgelegt — Korrektur wirkt danach autonom in der Maus-Firmware, auch ohne laufende
+     AetherRGB-Verbindung.
+   - **Anwendung (Maus-seitig, in Echtzeit):** Die Maus-Firmware wendet das gespeicherte
+     Korrekturprofil direkt auf die rohen PAW3395DM-Deltas an (bevor sie ins ESB-Paket
+     geschrieben werden) — Korrektur läuft im 8-kHz-Pfad, ohne zusätzliche Latenz durch
+     Host-Rundreisen.
+   - **Verwaltung über AetherRGB:** Profil aktivieren/deaktivieren, Korrekturstärke anpassen,
+     Neukalibrierung anstoßen, mehrere Profile (z. B. je DPI-Stufe) verwalten.
 
 ## Deliverables (alle in einem Zug, vollständig ausgeliefert)
 
@@ -58,6 +77,9 @@ ausgelassenen Funktionen) für eine selbstgebaute 2,4-GHz-Wireless-Gaming-Maus m
    IR-LED).
 6. **AetherRGB-Client-Modul** (Windows-Prozess-Watcher + HID-Sender mit Heartbeat-Thread und
    sauberem Dispose).
+7. **Aim-Korrektur-Engine** (Test-Shot-Vermessung & Profilberechnung in AetherRGB, Übertragung
+   und nichtflüchtige Ablage des Korrekturprofils auf der Maus, Echtzeit-Anwendung auf die
+   rohen Sensor-Deltas in der Maus-Firmware).
 
 ## Repository-Struktur
 
