@@ -1,0 +1,67 @@
+# AetherMouse
+
+Selbstgebaute 2,4-GHz-Wireless-Gaming-Maus mit dynamischem 8-kHz-Polling, eigenem
+Funkprotokoll (nRF52840 / Enhanced ShockBurst) und Anbindung an **AetherRGB** zur
+automatischen Umschaltung zwischen Desktop/Eco- und Game/High-Performance-Modus.
+
+![AetherMouse CAD-Modell](docs/images/case-preview.png)
+
+## Überblick
+
+AetherMouse besteht aus drei Teilen:
+
+- **Maus** — nRF52840 als Funk-Peer, PixArt PAW3395DM-Sensor, mechanische Mikroschalter
+  mit Eager-Debounce, optischer Quadratur-Encoder fürs Mausrad, 1S-LiPo-Stromversorgung.
+- **USB-Dongle** — nimmt das proprietäre 2,4-GHz-Signal entgegen und meldet sich am PC
+  als Composite-USB-HID-Gerät (Standard-Maus-Interface + Vendor-HID-Interface).
+- **AetherRGB-Bridge** — Windows-seitiges Modul, das in [AetherRGB](https://github.com)
+  integriert ist, Spielstarts erkennt und der Maus über den Dongle mitteilt, ob sie in den
+  Eco- oder High-Performance-Modus wechseln soll.
+
+Details zu Hardware-Vorgaben, Betriebsmodi und Architektur siehe [`plan.md`](./plan.md).
+
+## Hardware (Kurzfassung)
+
+| Komponente      | Bauteil                                           |
+|-----------------|----------------------------------------------------|
+| Maus-MCU        | Nordic nRF52840 (proprietäres ESB-Funkprotokoll)   |
+| Sensor          | PixArt PAW3395DM (SPI, 800/900/1600 DPI u. a.)     |
+| Tasten          | Omron D2FC-F-K 50M / D2FC-F-7N 20M                 |
+| Mausrad         | Optischer Quadratur-Encoder (A/B-Phasen)           |
+| Akku            | 1S LiPo 500 mAh, AP2112K-3.3 LDO                   |
+| Dongle-MCU      | nRF52840 / CH569 / CH32V307 (USB 2.0 High-Speed)   |
+
+## Betriebsmodi
+
+1. **Desktop / Eco (`0x00`)** — 1000 Hz Polling, Sensor im Low-Power-Modus, Deep-Sleep
+   nach Inaktivität.
+2. **Game / High-Performance (`0x01`)** — 8000 Hz Polling (125 µs), Sensor im Corded Mode,
+   Deep-Sleep deaktiviert.
+
+Die Umschaltung erfolgt automatisch über AetherRGB (Prozesserkennung → Vendor-HID-Report
+→ Dongle → ESB-ACK an die Maus), inklusive Heartbeat und automatischem Fallback auf
+Eco-Mode bei Verbindungsverlust.
+
+## Repository-Struktur
+
+```
+/case                      3D-Druck-/CAD-Dateien des Gehäuses (STL) — Open Source
+/firmware/mouse             Firmware für die Maus-MCU                 — nicht Open Source
+/firmware/dongle            Firmware für den USB-Dongle               — nicht Open Source
+/shared/protocol             Gemeinsames Paket-/Framing-Format          — nicht Open Source
+/host/aetherrgb_bridge      AetherRGB-Client-Modul (Windows)           — nicht Open Source
+```
+
+## Lizenz
+
+Nur das **Gehäuse (CAD/STL-Dateien unter `/case`)** ist quelloffen und darf frei
+nachgebaut, verändert und weitergegeben werden. Eine Lizenzdatei für `/case` folgt,
+sobald die STL-Dateien eingepflegt sind.
+
+Firmware, Funkprotokoll und die AetherRGB-Bridge sind **nicht Open Source** — kein
+Public-Repository-Zugriff auf Quellcode, keine Weitergabe ohne Zustimmung.
+
+## Status
+
+Projekt in aktiver Entwicklung. Siehe [`plan.md`](./plan.md) für den vollständigen
+Zielplan und [`memory.md`](./memory.md) für den aktuellen Fortschritt.
