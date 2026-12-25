@@ -37,6 +37,21 @@
   (Ausgabe `/tmp/aethermouse-build`, Paket in `firmware/dist/`). Signaturschlüssel `firmware/keys/aethermouse-ecdsa-p256.pem`
   (nur lokal, sichern!). Dongle-Version für beide Chips aus `firmware/dongle/radio/VERSION`. AetherRGB: Karte „Firmware“,
   nur die zwei DLLs in `AetherRGB/lib/AetherMouse` geändert (nicht committet). 66 Bridge-Tests.
+  2026-12-25: RGB-Beleuchtung + Mausansicht (Protokoll v4): Gehäuse-3MFs vom Nutzer liegen in `case/` (öffentlicher Teil, Lizenz CC BY-NC-SA 4.0 © TheStealth in `case/LICENSE`,
+  noch nicht committet). 6 WS2812B (2 Streifen à 3), HID `0x13 LED`, ACK `0x7`, Maus-Kern `led.c`, HAL `hal_led.c`
+  (SPIM1 P0.26, 5-V-EN P0.27), Bridge `MouseShowcase` (Render aus `tools/render_mouse.py`, Assets in der DLL),
+  AetherRGB: neue Datei `AetherMouseDeviceProvider.cs` + Registrierung/LED-Form in `MainWindow.xaml.cs` + neue DLLs
+  (nicht committet). Maus 1.2.0, Dongle 1.3.0, Paket `firmware/dist/aethermouse-fw-1.2.0-1.3.0.amfw`. 74 Bridge-Tests.
+  2026-12-25: Board auf nRF52840 SuperMini umgestellt (Maus 1.3.0, Paket `aethermouse-fw-1.3.0-1.3.0.amfw`): Pins
+  in `firmware/mouse/README.md`, 5 Tasten ohne DPI, Akku VDDH/5, P0.13 VCC, `board.c` REGOUT0 3,3 V, 5-V-Wandler
+  (P0.17) für die GP1A57-Lichtschranken im Wachzustand, LED-Lastschalter P0.10. Zusatzteile: SN74LVC2G17,
+  N-MOSFET für die Rad-IR-LEDs, Lastschalter LED-Zweig. Öffentliche README: Abschnitt „RGB-Beleuchtung“.
+  2026-12-25: Tastenbelegung + Makros (Protokoll v5, Maus/Dongle 1.4.0, Paket `aethermouse-fw-1.4.0-1.4.0.amfw`):
+  `am_btncfg_t` (Funktion + Entprellung je Taste, HID 0x14/0x32, Makro-Kanäle 0x33), Bridge `Macros/` (Recorder, Player,
+  Rows) + `MacroInput.cs` (RegisterHotKey + Raw Input nur während der Aufnahme) + `MacroOutput.cs` (SendInput), UI
+  `AetherMouseView.Buttons.cs`/`.Macros.cs`. Aufnahme-Kürzel Standard Strg+Alt+M. AetherRGB: `HotkeyInUse`/`MacroHotkeyKey`
+  verbinden Bridge-Kürzel und Profil-Kürzel (`ProfileManagerWindow`, `MainWindow.Profiles.cs`, `MainWindow.xaml.cs`, nicht
+  committet). 93 Bridge-Tests.
 - **Closed Source vs. öffentliches Repo:** `firmware/`, `shared/`, `host/` sind per
   `.git/info/exclude` ausgeschlossen (Repo ist PUBLIC, laut README ist nur `/case` Open Source).
   Nie ins öffentliche Repo committen. Entscheidung Nutzer 2026-12-24: Code bleibt nur lokal im

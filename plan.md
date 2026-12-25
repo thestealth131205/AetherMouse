@@ -172,6 +172,29 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
     Bootloader einmalig per SWD/WCH-Link.
   - Versionen: Maus `firmware/mouse/VERSION` (1.1.0), Dongle `firmware/dongle/radio/VERSION` (1.2.0, für beide Chips).
 
+- **RGB-Beleuchtung und Mausansicht (2026-12-25, Protokoll v4):** Das Gehäusemodell (`case/`, vom Nutzer
+  geliefert) enthält zwei WS2812B-Streifen à 50 × 10 mm = je drei LEDs (60 LED/m, Mitte jedes 16,67-mm-Segments),
+  einen 5-V-Wandler, nRF52840 SuperMini, PAW3395-Breakout, BQ24074-Ladeplatine, Akkuschalter und fünf D2FC-Taster
+  (links, rechts, Mitte, zwei Seitentasten). AetherRGB steuert die LEDs wie jedes RGB-Gerät (Provider
+  `aethermouse`, eine Zone à 6 LEDs). Host → Dongle HID `0x13 LED`, Dongle → Maus ACK-Typ `0x7`, das neueste Bild
+  gewinnt (CH32V307 ersetzt wartende Bilder, nRF52840 hält nur das letzte und wiederholt es jede Sekunde). Die Maus
+  schaltet den 5-V-Wandler (P0.27) nur ein, wenn AetherRGB lebt, sie wach ist, der Akku nicht schwach und das Bild
+  nicht schwarz ist. Strombegrenzung `AETHER_LED_SUM_MAX` (Standard ⅓ Vollweiß). WS2812B per SPIM1 (DIN P0.26, über
+  Pegelwandler), Übertragung in eigenem Thread unter dem Funk-Thread. Während Effekte laufen, fragt die Maus alle 16 ms
+  ein ACK an. Rückmeldung „LEDs an“ = Bit 6 von `aim_state`. Die Seite „Maus“ zeigt mit eingestecktem Dongle eine
+  Draufsicht aus dem CAD-Modell (gerendert mit `host/aetherrgb_bridge/tools/render_mouse.py`), die Tasten beschriftet
+  und das Licht jeder LED live an ihrer echten Position. Versionen: Maus 1.2.0, Dongle 1.3.0.
+- **Board = nRF52840 SuperMini aus dem Gehäusemodell (2026-12-25, Maus 1.3.0):** Pinbelegung auf die Stiftleisten
+  des SuperMini umgestellt (Tabelle in `firmware/mouse/README.md`). Schnelle Signale (Sensor-SPI, NCS, WS2812B-DIN)
+  nur auf den acht „high frequency“-Pins des nRF52840. Fünf Tasten, keine DPI-Taste (optional als 6. Eintrag,
+  P1.02). Akku über VDDH/5 intern (auf dem SuperMini ist kein Teiler bestückt; beim Laden über die BQ24074 nicht
+  aussagekräftig). P0.13 schaltet die 3,3 V für die externen Teile, aus nur in System OFF. `board.c` setzt
+  REGOUT0 einmalig auf 3,3 V (Werkseinstellung 1,8 V nach SWD-Löschen). Die GP1A57HRJ00F-Lichtschranken brauchen
+  4,5–17 V und haben einen Ausgang mit Pull-up auf ihre Versorgung: Sie hängen am 5-V-Wandler (EN P0.17, an,
+  solange die Maus wach ist), ihre Ausgänge gehen über einen 5-V-festen Puffer (SN74LVC2G17) an den nRF, die
+  IR-LEDs schaltet ein N-MOSFET (P1.15). Die LED-Streifen bekommen einen eigenen Lastschalter (P0.10). Protokoll
+  unverändert (v4), Dongle bleibt 1.3.0, Paket `firmware/dist/aethermouse-fw-1.3.0-1.3.0.amfw`.
+
 ## Fortschritt
 
 - [x] `shared/protocol` — Paketformate, kumulative Zähler, CRC, Aim-Profil + Echtzeit-Engine,
@@ -208,7 +231,31 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
       Builds fehler- und warnungsfrei: Maus 66 KB + MCUboot 30 KB, Funkchip 58 KB + MCUboot 30 KB, CH32V307 Bootloader
       2,4 KB + App 21 KB je Slot. Nicht auf Hardware oder unter Windows gelaufen.
 
+- [x] RGB-Beleuchtung und Mausansicht (Protokoll v4, 2026-12-25): Protokoll, Maus (Kern `led.c` + `hal_led.c`, 5-V-Wandler,
+      Strombegrenzung, Schlaf/Akku), Dongle (Durchreichen, neuestes Bild gewinnt), Bridge (Senden, Helligkeit), AetherRGB-Gerät
+      „AetherMouse“ mit echter LED-Form, Mausansicht mit Tasten-Beschriftung und Live-Licht. Tests: Protokoll 10, Maus 8,
+      Dongle 8 Suiten, Bridge 74. Builds fehler- und warnungsfrei (Maus 68 KB, Funkchip 59 KB, CH32V307 22 KB je Slot),
+      AetherRGB baut. Nicht auf Hardware oder unter Windows gelaufen.
+- [x] Tastenbelegung und Makros (Protokoll v5, 2026-12-25): je Taste Funktion (Links/Rechts/Mitte/Zurück/Vor, DPI weiter/
+      zurück, Makro, deaktiviert) und eigene Entprellzeit (1–20 ms oder Standard), gespeichert auf der Maus (HID `0x14 BTNCFG`,
+      ACK-Typ `0x6`, Rückmeldung `0x32 BTN_STATUS`; mindestens eine Taste bleibt Linksklick). Makro-Tasten melden ihren
+      Zustand über 3 Makro-Kanäle (`0x33 MACRO`), AetherRGB spielt das Makro per SendInput ab (einmal/n-mal, solange
+      gedrückt, an/aus). Aufnahme per globalem Kürzel (Standard Strg+Alt+M, einstellbar, Konflikt mit AetherRGB-Profil-
+      Kürzeln wird gemeldet): Tastatur, Maustasten, Rad und Mausbewegungen (je ms zusammengefasst), bis 10 min. Ablauf als
+      Liste mit Wartezeiten, Wartezeiten editierbar, Zeilen löschbar, Mausbewegungen per Schalter ein/aus. In der Mausansicht
+      sind die Tasten anklickbar (Editor darunter), Akkustand unter der Maus. Maus 1.4.0, Dongle 1.4.0, Paket
+      `firmware/dist/aethermouse-fw-1.4.0-1.4.0.amfw`. Tests: Protokoll 10, Maus 8, Dongle 8 Suiten, Bridge 93. Nicht auf
+      Hardware oder unter Windows gelaufen.
+
 ## Offene Punkte, die vor/während der Umsetzung zu klären sind
+
+- **CAD-Modell vs. Firmware-Board (2026-12-25):** Das Gehäuse sieht ein **nRF52840 SuperMini**-Modul vor, die
+  Firmware ein eigenes Board mit frei gewählten Pins (u. a. P0.12–P0.15, P0.19–P0.25, P0.30), die das SuperMini nicht
+  alle herausführt. Das CAD-Modell hat **keine DPI-Taste** (fünf Taster), die Firmware wertet eine aus (der Pin bleibt
+  dann einfach unbeschaltet). Ladeplatine BQ24074 statt des geplanten AP2112K-Aufbaus. Klären, ob das Board auf das
+  SuperMini umgestellt werden soll.
+- **RGB auf echter Hardware:** Pegelwandler für DIN (74AHCT1G125 o. ä.) einplanen, Verdrahtung der Streifen prüfen
+  (`led-chain-order`), Stromaufnahme und Wärme des 5-V-Wandlers messen, Strombegrenzung ggf. anpassen.
 
 - **Firmware-Update auf echter Hardware (2026-12-25):** Ob ein Software-Reset beim CH32V307 die SRAM-Kopie des Flashs
   neu lädt (sonst scheitert das USB-Chip-Update sicher an der CRC und der alte Slot läuft weiter), ob USB das Halbieren

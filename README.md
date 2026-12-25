@@ -24,11 +24,12 @@ Details zu Hardware-Vorgaben, Betriebsmodi und Architektur siehe [`plan.md`](./p
 
 | Komponente      | Bauteil                                           |
 |-----------------|----------------------------------------------------|
-| Maus-MCU        | Nordic nRF52840 (proprietäres ESB-Funkprotokoll)   |
+| Maus-MCU        | nRF52840 SuperMini (proprietäres ESB-Funkprotokoll) |
 | Sensor          | PixArt PAW3395DM (SPI, 800/900/1600 DPI u. a.)     |
-| Tasten          | Omron D2FC-F-K 50M / D2FC-F-7N 20M                 |
-| Mausrad         | Optischer Quadratur-Encoder (A/B-Phasen)           |
-| Akku            | 1S LiPo 500 mAh, AP2112K-3.3 LDO                   |
+| Tasten          | 5 × Omron D2FC (links, rechts, Mitte, 2 Seitentasten) |
+| Mausrad         | Optischer Quadratur-Encoder (2 × Gabellichtschranke GP1A57HRJ00F) |
+| Beleuchtung     | 6 × WS2812B (zwei Streifen à 3 LEDs unter der Wabenschale) |
+| Akku            | 1S LiPo 602535, Ladeplatine BQ24074                |
 | Dongle-MCU      | nRF52840 / CH569 / CH32V307 (USB 2.0 High-Speed)   |
 
 ## Betriebsmodi
@@ -62,6 +63,45 @@ vor einem Ziel zu landen:
 
 Verwaltet, kalibriert und aktiviert wird die Aim-Korrektur komplett über AetherRGB.
 
+## RGB-Beleuchtung
+
+Unter der Wabenschale sitzen zwei LED-Streifen mit je drei WS2812B, die durch die Waben
+nach außen leuchten:
+
+- **Steuerung über AetherRGB** — die Maus erscheint dort als normales RGB-Gerät mit sechs
+  LEDs, jeder Effekt läuft auch auf der Maus. Auf der Effekt-Fläche liegen die LEDs an
+  ihrer echten Position.
+- **Live-Ansicht** — die Seite „Maus“ zeigt die Maus aus dem CAD-Modell mit beschrifteten
+  Tasten und das Licht jeder LED live an ihrer Position.
+- **Helligkeit** einstellbar, dazu eine Strombegrenzung in der Firmware, damit der Akku
+  nicht leergesaugt wird.
+- **Akkuschonend** — die LEDs leuchten nur, solange AetherRGB läuft, die Maus wach ist und
+  der Akku nicht schwach ist. Sonst ist ihre Versorgung komplett abgeschaltet.
+- **Kein Einfluss auf das Polling** — die Beleuchtung bremst die 8-kHz-Abfrage nicht aus.
+
+## Tastenbelegung und Makros
+
+Auf der Seite „Maus“ in AetherRGB sind die Tasten der Maus direkt anklickbar:
+
+- **Tastenbelegung** — jede Taste lässt sich belegen: Links-, Rechts-, Mittelklick,
+  Zurück, Vor, DPI weiter/zurück, Makro oder deaktiviert. Eine Taste bleibt immer
+  Linksklick, damit man sich nicht aussperrt.
+- **Entprellzeit je Taste** — 1–20 ms oder der allgemeine Standardwert.
+- **Auf der Maus gespeichert** — Belegung und Entprellzeit gelten auch ohne AetherRGB.
+
+Makros werden in AetherRGB aufgenommen und bearbeitet:
+
+- **Aufnahme per Tastenkürzel** — standardmäßig Strg+Alt+M startet und stoppt die
+  Aufnahme, das Kürzel ist frei wählbar und funktioniert auch aus einem Spiel heraus.
+- **Alles wird aufgenommen** — Tastatur, Maustasten, Mausrad und Mausbewegungen, jeweils
+  mit den Zeiten dazwischen.
+- **Anzeige und Bearbeitung** — das Makro erscheint als Liste auf der Seite „Maus“.
+  Wartezeiten lassen sich ändern, einzelne Aktionen löschen.
+- **Mausbewegungen ein/aus** — per Schalter werden aufgenommene Mausbewegungen beim
+  Abspielen übersprungen oder mit abgespielt, die übrigen Zeiten bleiben gleich.
+- **Wiedergabe über eine Maustaste** — einmal oder mehrmals pro Druck, solange die Taste
+  gedrückt ist, oder per An/Aus.
+
 ## Firmware-Updates
 
 Maus und Dongle (Funkchip und USB-Chip) lassen sich direkt aus AetherRGB aktualisieren,
@@ -83,7 +123,7 @@ Nur der Bootloader muss einmalig per Programmer (SWD bzw. WCH-Link) aufgespielt 
 ## Repository-Struktur
 
 ```
-/case                      3D-Druck-/CAD-Dateien des Gehäuses (STL) — Open Source
+/case                      3D-Druck-/CAD-Dateien des Gehäuses (3MF) — Open Source
 /firmware/mouse             Firmware für die Maus-MCU                 — nicht Open Source
 /firmware/dongle            Firmware für den USB-Dongle               — nicht Open Source
 /shared/protocol             Gemeinsames Paket-/Framing-Format          — nicht Open Source
@@ -92,9 +132,14 @@ Nur der Bootloader muss einmalig per Programmer (SWD bzw. WCH-Link) aufgespielt 
 
 ## Lizenz
 
-Nur das **Gehäuse (CAD/STL-Dateien unter `/case`)** ist quelloffen und darf frei
-nachgebaut, verändert und weitergegeben werden. Eine Lizenzdatei für `/case` folgt,
-sobald die STL-Dateien eingepflegt sind.
+Nur das **Gehäuse (3MF-Dateien unter `/case`)** ist quelloffen. Es steht unter
+[**CC BY-NC-SA 4.0**](https://creativecommons.org/licenses/by-nc-sa/4.0/) © TheStealth,
+den vollständigen Text enthält [`case/LICENSE`](case/LICENSE):
+
+- **Nachbauen, verändern und weitergeben** ist erlaubt.
+- **Namensnennung:** „AetherMouse-Gehäuse by TheStealth“ mit Link auf dieses Repository.
+- **Nicht kommerziell:** kein Verkauf des Gehäuses, der Dateien oder gedruckter Teile.
+- **Gleiche Bedingungen:** Veränderte Versionen müssen ebenfalls unter CC BY-NC-SA 4.0 stehen.
 
 Firmware, Funkprotokoll und die AetherRGB-Bridge sind **nicht Open Source** — kein
 Public-Repository-Zugriff auf Quellcode, keine Weitergabe ohne Zustimmung.
