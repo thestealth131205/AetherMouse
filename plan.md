@@ -124,8 +124,8 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
   explizit gesetzt hat.
 - **Closed Source:** `firmware/`, `shared/`, `host/` sind lokal per `.git/info/exclude` vom
   öffentlichen Repo ausgeschlossen und bleiben nur lokal (kein zweites Repo).
-- **Maus-Firmware (2026-12-25):** NCS v3.4.3, eigenes HWMv2-Board `aethermouse/nrf52840`, Build mit
-  `--no-sysbuild`. Sensor an **SPIM2 mit 8 MHz** statt 10 MHz: SPIM3 hat Anomalie 198, und SPIM
+- **Maus-Firmware (2026-12-25):** NCS v3.4.3, eigenes HWMv2-Board `aethermouse/nrf52840`, seit dem
+  Firmware-Update Build mit Sysbuild + MCUboot (vorher `--no-sysbuild`). Sensor an **SPIM2 mit 8 MHz** statt 10 MHz: SPIM3 hat Anomalie 198, und SPIM
   kennt keine 10-MHz-Stufe. ECO = PixArt-High-Performance-Modus mit Rest-Modi, GAME =
   Corded-Gaming. Die Registersequenzen stammen aus MIT- bzw. Apache-2.0-Treibern, siehe
   `firmware/mouse/THIRD_PARTY_NOTICES.md`. Funk-Adresse pro Maus/Dongle-Paar per Kconfig, kein
@@ -153,6 +153,24 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
   die Maus andere Werte meldet; Rückmeldung in MOTION_EXT (jetzt 24 B) und STATUS (Körper 32 B). Die Maus
   speichert sie im NVS (Einstellungs-Datensatz v2). Kconfig-Werte sind nur noch Startwerte einer frischen Maus.
   Bestätigung über die gemeldeten Werte statt Sequenznummer; AetherRGB speichert selbst nichts davon.
+
+- **Firmware-Update (2026-12-25, Protokoll v3):** Alle drei Chips per AetherRGB aktualisierbar, Images im MCUboot-Format
+  (imgtool), alle mit einem eigenen ECDSA-P256-Schlüssel signiert (`firmware/keys/`, nur lokal, siehe dortige README).
+  Geschützte TLV `0xa0` = Ziel-Chip (1 Maus, 2 Funkchip, 3 USB-Chip), beim CH32V307 `0xa1` = Slot-Adresse.
+  - Maus und Dongle-Funkchip: MCUboot (Sysbuild, swap using move, DTS-Partitionen ohne Partition Manager, CC310), Image
+    in Slot 1 per `flash_img`, Prüfung CRC-32 (Rücklesen), Kopf und Ziel-TLV, dann `boot_request_upgrade(TEST)`. Neue
+    Firmware bestätigt sich selbst (Maus nach 3 s, Funkchip nach 2 s funktionierender SPI-Brücke), sonst Rücktausch.
+  - Dongle-USB-Chip: eigener Bootloader (8 KiB) + zwei Slots à 64 KiB, App je Slot gelinkt; Update immer in den freien
+    Slot, Bootloader wählt nur (kein Kopieren). Prüfung im Datenstrom (SHA-256 + ECDSA mit TinyCrypt, weil der Chip aus
+    einer SRAM-Kopie liest), Boot-Protokoll CONFIRMED/TEST/TRYING in zwei Flash-Seiten, Selbstbestätigung nach 2 s
+    USB-Konfiguration. Gelöschter Flash = `0xE339`; HCLK/2 während Flash-Zugriffen (WCH-Vorgabe über 120 MHz).
+  - Protokoll: HID `0x40–0x43 DFU_*`, ACK `0xE/0xF`, `MOTION_EXT` 32 B, Feature `0x31 FW_STATUS`; Empfänger
+    `shared/protocol/dfu.c` (nur nächstes Paket, Sitzungsnummer). AetherRGB: Schiebefenster 16 × 24 B, Rücksprung bei
+    Stillstand; der Dongle wiederholt verlorene Maus-Pakete selbst (Relay mit 32 Paketen).
+  - Reihenfolge Maus → Funkchip → USB-Chip; dieser Update-Pfad muss in künftigen Versionen kompatibel bleiben.
+  - Paket `.amfw` (`firmware/tools/make_fw_package.py`), alles bauen mit `firmware/build-all.sh`. Erstes Flashen der
+    Bootloader einmalig per SWD/WCH-Link.
+  - Versionen: Maus `firmware/mouse/VERSION` (1.1.0), Dongle `firmware/dongle/radio/VERSION` (1.2.0, für beide Chips).
 
 ## Fortschritt
 
@@ -183,7 +201,19 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
       grün (Protokoll 8, Maus 7, Dongle 6, Bridge 53), alle drei Firmwares fehler- und warnungsfrei
       (Maus 62 KB Flash / 13 KB RAM, nRF-Dongle 52 KB, CH32V307 10 KB). Nicht an echter Hand gemessen.
 
+- [x] Firmware-Update (Protokoll v3, 2026-12-25): Protokoll + Empfänger + Image-Parser, Maus und Funkchip mit MCUboot,
+      CH32V307-Bootloader mit zwei Slots und Signaturprüfung, Dongle-Relay für die Maus, Paket-Tool und Gesamt-Build,
+      AetherRGB-Karte „Firmware“. Tests: Protokoll 10, Maus 7, Dongle 8 Suiten (u. a. komplette Update-Strecke mit
+      20 % Funkverlust, echte imgtool-signierte Images inkl. Fälschungen, Boot-Protokoll mit Stromausfall), Bridge 66.
+      Builds fehler- und warnungsfrei: Maus 66 KB + MCUboot 30 KB, Funkchip 58 KB + MCUboot 30 KB, CH32V307 Bootloader
+      2,4 KB + App 21 KB je Slot. Nicht auf Hardware oder unter Windows gelaufen.
+
 ## Offene Punkte, die vor/während der Umsetzung zu klären sind
+
+- **Firmware-Update auf echter Hardware (2026-12-25):** Ob ein Software-Reset beim CH32V307 die SRAM-Kopie des Flashs
+  neu lädt (sonst scheitert das USB-Chip-Update sicher an der CRC und der alte Slot läuft weiter), ob USB das Halbieren
+  von HCLK während Flash-Zugriffen verträgt, Dauer der MCUboot-Installation. Alte Geräte ohne Bootloader brauchen
+  einmal SWD. Den Signaturschlüssel sichern: ohne ihn keine Updates mehr per AetherRGB.
 
 - **Grenze der Aim-Korrektur (Simulation 2026-12-25):** Schwerster simulierter Fall: bis 7 cm zu weit, 11 cm zu kurz.
   7 und 11 cm erreichen fast dieselbe Spitzengeschwindigkeit, nur die Länge trennt sie. Mit ±20 % wird 7 cm von 109,6 %

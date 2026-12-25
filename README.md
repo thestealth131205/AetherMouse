@@ -62,6 +62,24 @@ vor einem Ziel zu landen:
 
 Verwaltet, kalibriert und aktiviert wird die Aim-Korrektur komplett über AetherRGB.
 
+## Firmware-Updates
+
+Maus und Dongle (Funkchip und USB-Chip) lassen sich direkt aus AetherRGB aktualisieren,
+ohne Programmer:
+
+- **Ein Update-Paket für alles** — eine `.amfw`-Datei enthält die Firmware aller drei
+  Chips. AetherRGB zeigt die installierten Versionen an und spielt nur abweichende auf,
+  der Reihe nach Maus → Dongle-Funkchip → Dongle-USB-Chip.
+- **Signiert** — jeder Chip nimmt nur Firmware an, die mit dem Projektschlüssel signiert
+  und für genau diesen Chip gebaut ist.
+- **Ausfallsicher** — die bisherige Firmware bleibt bis zum Schluss erhalten. Bricht das
+  Update ab (Stromausfall, Funkabbruch) oder startet die neue Firmware nicht sauber, läuft
+  automatisch wieder die alte Version.
+- **Vorab geprüft** — das Update startet nur bei verbundener Maus und ausreichend
+  geladenem Akku.
+
+Nur der Bootloader muss einmalig per Programmer (SWD bzw. WCH-Link) aufgespielt werden.
+
 ## Repository-Struktur
 
 ```

@@ -32,6 +32,11 @@
   Geschwindigkeitsgipfel, `limit_pct` im Profil. 53 Bridge-Tests. Vektoren nach Engine-Änderung neu erzeugen
   (`cmake -S host/aetherrgb_bridge/tests/vectors -B /tmp/vbuild`). AetherRGB baut auf dem Pi nur mit
   `-p:EnableWindowsTargeting=true`.
+  2026-12-25: Firmware-Update für alle drei Chips (Protokoll v3): MCUboot (Sysbuild, `-DBOARD_ROOT=<app>` nötig) für
+  Maus/Funkchip, eigener CH32V307-Bootloader mit Slot A/B, Paket `.amfw`, alles bauen: `firmware/build-all.sh`
+  (Ausgabe `/tmp/aethermouse-build`, Paket in `firmware/dist/`). Signaturschlüssel `firmware/keys/aethermouse-ecdsa-p256.pem`
+  (nur lokal, sichern!). Dongle-Version für beide Chips aus `firmware/dongle/radio/VERSION`. AetherRGB: Karte „Firmware“,
+  nur die zwei DLLs in `AetherRGB/lib/AetherMouse` geändert (nicht committet). 66 Bridge-Tests.
 - **Closed Source vs. öffentliches Repo:** `firmware/`, `shared/`, `host/` sind per
   `.git/info/exclude` ausgeschlossen (Repo ist PUBLIC, laut README ist nur `/case` Open Source).
   Nie ins öffentliche Repo committen. Entscheidung Nutzer 2026-12-24: Code bleibt nur lokal im
