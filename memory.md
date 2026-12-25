@@ -52,6 +52,11 @@
   `AetherMouseView.Buttons.cs`/`.Macros.cs`. Aufnahme-Kürzel Standard Strg+Alt+M. AetherRGB: `HotkeyInUse`/`MacroHotkeyKey`
   verbinden Bridge-Kürzel und Profil-Kürzel (`ProfileManagerWindow`, `MainWindow.Profiles.cs`, `MainWindow.xaml.cs`, nicht
   committet). 93 Bridge-Tests.
+  2026-12-25: Beleuchtungsprofile auf der Maus + Tab „🌈 RGB“ (Protokoll v6, Maus/Dongle 1.5.0, Paket
+  `aethermouse-fw-1.5.0-1.5.0.amfw`): `shared/protocol` `led_profile.h/.c` (Format + Renderer, C#-Kopie `Protocol/LedProfile.cs`,
+  Vektoren `ledprof`/`ledr`/`ledsel`), Transfer-Slots `0x10–0x13` + Auswahl `0x1F`, MOTION_EXT-Seite 3, BTN_STATUS v6
+  (17 B). UI `AetherMouseView.Rgb.cs`, `MouseShowcase(ledEditor: true)`. AetherRGB (nicht committet): Provider `IsConnected`
+  = `MouseConnected`, `MainWindow.xaml.cs` sucht bei `MouseConnectionChanged` neu, neue DLLs. 107 Bridge-Tests.
 - **Closed Source vs. öffentliches Repo:** `firmware/`, `shared/`, `host/` sind per
   `.git/info/exclude` ausgeschlossen (Repo ist PUBLIC, laut README ist nur `/case` Open Source).
   Nie ins öffentliche Repo committen. Entscheidung Nutzer 2026-12-24: Code bleibt nur lokal im

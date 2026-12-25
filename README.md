@@ -68,15 +68,20 @@ Verwaltet, kalibriert und aktiviert wird die Aim-Korrektur komplett über Aether
 Unter der Wabenschale sitzen zwei LED-Streifen mit je drei WS2812B, die durch die Waben
 nach außen leuchten:
 
-- **Steuerung über AetherRGB** — die Maus erscheint dort als normales RGB-Gerät mit sechs
-  LEDs, jeder Effekt läuft auch auf der Maus. Auf der Effekt-Fläche liegen die LEDs an
-  ihrer echten Position.
+- **Steuerung über AetherRGB** — sobald die Maus über den Dongle verbunden ist, erscheint
+  sie unter „Effekte & Layout“ als normales RGB-Gerät mit sechs LEDs, jeder Effekt läuft
+  auch auf der Maus. Auf der Effekt-Fläche liegen die LEDs an ihrer echten Position.
+- **Beleuchtungsprofile auf der Maus** — die Maus speichert vier eigene Profile (Statisch,
+  Atmen, Farbwechsel, Regenbogen-Welle) mit Tempo, Helligkeit und einer eigenen Farbe je
+  LED. Im Tab „RGB“ der Seite „Maus“ werden sie bearbeitet und aktiviert. Ein aktives
+  Profil spielt die Maus selbst ab, auch ohne AetherRGB.
 - **Live-Ansicht** — die Seite „Maus“ zeigt die Maus aus dem CAD-Modell mit beschrifteten
   Tasten und das Licht jeder LED live an ihrer Position.
 - **Helligkeit** einstellbar, dazu eine Strombegrenzung in der Firmware, damit der Akku
   nicht leergesaugt wird.
-- **Akkuschonend** — die LEDs leuchten nur, solange AetherRGB läuft, die Maus wach ist und
-  der Akku nicht schwach ist. Sonst ist ihre Versorgung komplett abgeschaltet.
+- **Akkuschonend** — im Ruhemodus, im Tiefschlaf und bei schwachem Akku bleiben die LEDs
+  aus, ihre Versorgung ist dann komplett abgeschaltet. Ohne AetherRGB und ohne aktives
+  Profil bleiben sie ebenfalls dunkel.
 - **Kein Einfluss auf das Polling** — die Beleuchtung bremst die 8-kHz-Abfrage nicht aus.
 
 ## Tastenbelegung und Makros

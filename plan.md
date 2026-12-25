@@ -246,6 +246,20 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
       sind die Tasten anklickbar (Editor darunter), Akkustand unter der Maus. Maus 1.4.0, Dongle 1.4.0, Paket
       `firmware/dist/aethermouse-fw-1.4.0-1.4.0.amfw`. Tests: Protokoll 10, Maus 8, Dongle 8 Suiten, Bridge 93. Nicht auf
       Hardware oder unter Windows gelaufen.
+- [x] Beleuchtungsprofile auf der Maus + Tab „RGB“ (Protokoll v6, 2026-12-25): vier Profile auf der Maus
+      (`shared/protocol` `led_profile.h`: Effekt Aus/Statisch/Atmen/Farbwechsel/Regenbogen-Welle, Tempo 1–10, Helligkeit,
+      Farbe je LED, 24 Byte mit CRC-8 = Kennbyte). Die Maus spielt das aktive Profil selbst (50 Bilder/s), auch ohne
+      AetherRGB; Quelle „AetherRGB“ verhält sich wie bisher. Übertragung als Profil-Transfer in die Slots `0x10–0x13`,
+      Quellenwahl in Slot `0x1F` (Dongle leitet sie wie Aim-Profile weiter), gespeichert in NVS (IDs `0x20–0x23`) bzw.
+      Settings-Byte 12 (vorher „reserviert 0“ = AetherRGB, keine Migration nötig). Rückmeldung: MOTION_EXT-Seite 3
+      (Quelle + 4 Kennbytes) → `0x32 BTN_STATUS` (16 B Body statt 11, Bridge wählt das Format nach Protokollversion).
+      Bridge: `LedProfile` (C#-Kopie, gegen 1308 C-Vektoren exakt), Tab „🌈 RGB“ mit Quellenwahl, Editor (LED in der
+      Vorschau anklicken, Strg/Umschalt = mehrere, R/G/B, Hex, Palette, links = rechts), Vorschau mit Strombegrenzung.
+      Während ein Profil läuft, sendet die Bridge keine LED-Bilder (spart Funk). AetherRGB: Gerät „AetherMouse“ unter
+      „Effekte & Layout“ nur noch, sobald die Maus über den Dongle verbunden ist (bleibt im Schlaf, weg mit dem Dongle),
+      Geräteliste wird bei Verbinden/Trennen sofort neu aufgebaut. Maus 1.5.0, Dongle 1.5.0, Paket
+      `firmware/dist/aethermouse-fw-1.5.0-1.5.0.amfw`. Tests: Protokoll 11, Maus 8, Dongle 8 Suiten, Bridge 107. Nicht auf
+      Hardware oder unter Windows gelaufen.
 
 ## Offene Punkte, die vor/während der Umsetzung zu klären sind
 
