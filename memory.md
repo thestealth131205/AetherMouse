@@ -6,9 +6,42 @@
   PAW3395DM-Sensor) + USB-Dongle + AetherRGB-Integration. Siehe `plan.md` für die vollständigen
   Hardware-Vorgaben, Betriebsmodi und die 6 geforderten Deliverables (HAL, PAW3395DM-Treiber,
   ESB-Protokoll, Dongle-USB-HID-Firmware, Debounce-/Sleep-State-Machine,
-  AetherRGB-Client-Modul). Noch nicht umgesetzt — reine Planvorgabe.
-- Repo-Struktur laut Plan: `/firmware/mouse`, `/firmware/dongle`, `/shared/protocol`,
-  `/host/aetherrgb_bridge` — noch nicht angelegt.
+  AetherRGB-Client-Modul, Aim-Korrektur-Engine).
+- Umsetzung begonnen 2026-12-24: `shared/protocol` fertig (C99, 7 Testsuiten grün, Build:
+  `cmake -S shared/protocol -B shared/protocol/build && ctest --test-dir shared/protocol/build`).
+  Architektur-Entscheidungen + Fortschritt-Checkliste stehen in `plan.md`.
+  2026-12-25: `firmware/mouse` fertig (Kern-Tests: `cmake -S firmware/mouse/tests -B /tmp/mbuild`;
+  Firmware: `. firmware/ncs-env.sh` bzw. venv `~/ncs/.venv` (Python 3.12 via uv), `west build --no-sysbuild
+  -b aethermouse/nrf52840 firmware/mouse`). NCS v3.4.3 liegt in `~/ncs`, Toolchain = System-
+  `arm-none-eabi-gcc` (gnuarmemb).
+  2026-12-25: `firmware/dongle` fertig (Tests: `cmake -S firmware/dongle/tests -B /tmp/dbuild`;
+  nRF: `west build --no-sysbuild -b aetherdongle/nrf52840 firmware/dongle/radio`; CH32V307:
+  `cmake -S firmware/dongle/usb -B build/dongle_usb` mit apt-Paketen `gcc-riscv64-unknown-elf` +
+  `picolibc-riscv64-unknown-elf`).
+  2026-12-25: `host/aetherrgb_bridge` fertig (`~/.dotnet/dotnet test host/aetherrgb_bridge/tests/AetherMouse.Bridge.Tests`,
+  46 Tests; Vektoren aus C: `tests/vectors/gen_vectors.c`). In `/opt/AetherRGB/AetherRGB` geändert (NICHT committet):
+  `AetherRGB.App.csproj` (bedingte ProjectReference + `AETHERMOUSE`), `MainWindow.xaml` (Nav-Button „🖱 Maus“ + Seite `PageMouse`), `MainWindow.xaml.cs`
+  (Init/Navigation/Dispose). Wunsch Nutzer 2026-12-25: alles zur Maus inkl. Aim (Test, Auswertung, Speichern) als
+  Seite im linken Menü, kein Extra-Fenster (nur der Aim-Test selbst läuft im Vollbild). Der Windows-Rechner nutzt `E:\AetherRGB` → dort `E:\AetherMouse` daneben legen bzw.
+  Änderungen rüberkopieren. Alle vier Plan-Teile umgesetzt, nichts auf Hardware/Windows getestet.
+  2026-12-25: Geräte-Einstellungen per AetherRGB (Protokoll v2, `am_devcfg_t`: Ruhe/Tiefschlaf, Entprellung,
+  Rad-Richtung, Sensor-Ausrichtung, TX-Leistung; HID 0x12, ACK 0xD, Rückmeldung in MOTION_EXT/STATUS, NVS-Datensatz v2).
+  Kconfig = nur Startwerte. 48 Bridge-Tests. AetherRGB-Änderungen: Nutzer will „erstmal sammeln“ — nicht committen.
+  2026-12-25: Aim-Korrektur ausgebaut (Wunsch Nutzer: „schnell und langsam kompensieren“, NICHT „mild“ nennen):
+  Profilformat v2 (336 B) mit Spitzen- (langsam/schnell) und Längentabelle (kurz/lang), wirksam ab dem
+  Geschwindigkeitsgipfel, `limit_pct` im Profil. 53 Bridge-Tests. Vektoren nach Engine-Änderung neu erzeugen
+  (`cmake -S host/aetherrgb_bridge/tests/vectors -B /tmp/vbuild`). AetherRGB baut auf dem Pi nur mit
+  `-p:EnableWindowsTargeting=true`.
+- **Closed Source vs. öffentliches Repo:** `firmware/`, `shared/`, `host/` sind per
+  `.git/info/exclude` ausgeschlossen (Repo ist PUBLIC, laut README ist nur `/case` Open Source).
+  Nie ins öffentliche Repo committen. Entscheidung Nutzer 2026-12-24: Code bleibt nur lokal im
+  Ordner, KEIN privates Repo anlegen.
+- **Bridge = eigene DLL in AetherRGB** (Entscheidung Nutzer 2026-12-24): `host/aetherrgb_bridge`
+  wird als eigenes .NET-Assembly gebaut und direkt in AetherRGB eingebunden, nicht als separater
+  Prozess. Lizenzfrage (GPL-3.0) hat der Nutzer als „passt schon“ abgehakt — nicht erneut aufwerfen.
+  AetherRGB hat keinen Plugin-Loader; die Provider sind normale Projekt-Referenzen.
+- `plan.md`/`memory.md`-Änderungen NICHT committen/pushen (Entscheidung Nutzer 2026-12-24),
+  bis der Nutzer es ausdrücklich verlangt.
 - Siehe `CLAUDE.md` für den Verweis auf das Schwesterprojekt `/opt/AetherRGB`.
 - Chat-Historie liegt unter `/var/www/chatbot` project-keyed für `/opt/AetherMouse` (Dropdown-
   Eintrag „📁 AetherMouse" in `index.php`, Pfad in `ALLOWED_PROJECTS` in

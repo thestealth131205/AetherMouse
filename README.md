@@ -50,8 +50,10 @@ vor einem Ziel zu landen:
 
 1. **Vermessen** — über AetherRGB läuft eine Test-Shot-Routine mit definierten Zielreizen;
    dabei wird der tatsächlich ausgeführte Maus-Weg mit dem Soll-Weg verglichen.
-2. **Profil berechnen** — daraus entsteht ein individuelles Korrekturprofil (je Achse und
-   Geschwindigkeit), das Over- bzw. Undershoot kompensiert.
+2. **Profil berechnen** — daraus entsteht ein individuelles Korrekturprofil (je Achse, nach
+   Tempo und Länge der Bewegung), das Over- bzw. Undershoot kompensiert — getrennt für
+   langsame und schnelle, kurze und lange Bewegungen. Wer z. B. bei langsamen Bewegungen zu
+   kurz und bei schnellen Flicks zu weit zielt, bekommt beides ausgeglichen.
 3. **Auf der Maus speichern** — das Profil wird einmalig auf die Maus übertragen und dort
    dauerhaft abgelegt.
 4. **Echtzeit-Korrektur** — die Maus-Firmware wendet das Profil direkt auf die rohen
