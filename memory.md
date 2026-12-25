@@ -20,10 +20,10 @@
   `picolibc-riscv64-unknown-elf`).
   2026-12-25: `host/aetherrgb_bridge` fertig (`~/.dotnet/dotnet test host/aetherrgb_bridge/tests/AetherMouse.Bridge.Tests`,
   46 Tests; Vektoren aus C: `tests/vectors/gen_vectors.c`). In `/opt/AetherRGB/AetherRGB` geändert (NICHT committet):
-  `AetherRGB.App.csproj` (bedingte ProjectReference + `AETHERMOUSE`), `MainWindow.xaml` (Nav-Button „🖱 Maus“ + Seite `PageMouse`), `MainWindow.xaml.cs`
+  `AetherRGB.App.csproj` (feste DLL-Referenz auf `lib/AetherMouse`, seit 2026-12-25 statt bedingter ProjectReference), `MainWindow.xaml` (Nav-Button „🖱 Maus“ + Seite `PageMouse`), `MainWindow.xaml.cs`
   (Init/Navigation/Dispose). Wunsch Nutzer 2026-12-25: alles zur Maus inkl. Aim (Test, Auswertung, Speichern) als
-  Seite im linken Menü, kein Extra-Fenster (nur der Aim-Test selbst läuft im Vollbild). Der Windows-Rechner nutzt `E:\AetherRGB` → dort `E:\AetherMouse` daneben legen bzw.
-  Änderungen rüberkopieren. Alle vier Plan-Teile umgesetzt, nichts auf Hardware/Windows getestet.
+  Seite im linken Menü, kein Extra-Fenster (nur der Aim-Test selbst läuft im Vollbild). Bridge-DLLs nach Änderungen mit `host/aetherrgb_bridge/update-aetherrgb.sh` nach
+  `AetherRGB/lib/AetherMouse` bauen; der `AetherMouse`-Ordner muss nicht mehr neben AetherRGB liegen. Alle vier Plan-Teile umgesetzt, nichts auf Hardware/Windows getestet.
   2026-12-25: Geräte-Einstellungen per AetherRGB (Protokoll v2, `am_devcfg_t`: Ruhe/Tiefschlaf, Entprellung,
   Rad-Richtung, Sensor-Ausrichtung, TX-Leistung; HID 0x12, ACK 0xD, Rückmeldung in MOTION_EXT/STATUS, NVS-Datensatz v2).
   Kconfig = nur Startwerte. 48 Bridge-Tests. AetherRGB-Änderungen: Nutzer will „erstmal sammeln“ — nicht committen.

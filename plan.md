@@ -142,7 +142,8 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
   WMI-Ereignisse (Kernel-Trace mit Admin, sonst Instanzereignisse). MODE = Heartbeat alle 2,5 s, DPI nur einmalig
   (dann KEEP), AIM_CTRL erst nach Nutzeränderung in AetherRGB. Kalibrierung: Endpunkt der ersten ballistischen
   Teilbewegung, Fit der Gains über eine bit-genaue C#-Nachbildung von `aim_engine.c`, Korrektur standardmäßig ±20 %.
-  Einbindung in AetherRGB nur, wenn `AetherMouse` neben dem AetherRGB-Ordner liegt (`AETHERMOUSE`-Konstante).
+  Fester Bestandteil von AetherRGB: fertig gebaute DLLs in `AetherRGB/lib/AetherMouse`, ohne Bedingung referenziert
+  (auch im GitHub-Release), aktualisiert per `host/aetherrgb_bridge/update-aetherrgb.sh`. Quellcode bleibt lokal.
 - **Bridge als eigene DLL:** `host/aetherrgb_bridge` ist ein eigenes .NET-Assembly, das direkt in
   AetherRGB eingebunden wird (im selben Prozess, kein separater Prozess mit IPC).
 - **Geräte-Einstellungen per AetherRGB (2026-12-25, Protokoll v2):** Ruhemodus (1–255 s), Tiefschlaf
@@ -174,8 +175,8 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
       Profil-Übertragung, Spiel→Modus, bit-genaue Aim-Engine-Nachbildung, Test-Shot-Ablauf + Profilberechnung,
       Einstellungen. `AetherMouse.Bridge` (net8.0-windows): HidSharp, WMI-Prozess-Ereignisse, Raw Input,
       Seite „Maus“ im linken AetherRGB-Menü (Tabs Maus/Aim: Einstellungen, Aim-Test, Profile,
-      Auswertung je Distanz, Geräte-Einstellungen) + Vollbild-Aim-Test. 53 xUnit-Tests grün (inkl. Byte-/Bit-Vergleich mit C). In AetherRGB per
-      bedingter Projekt-Referenz eingebunden (AetherRGB-Änderungen nicht committet). Nie unter Windows gelaufen.
+      Auswertung je Distanz, Geräte-Einstellungen) + Vollbild-Aim-Test. 53 xUnit-Tests grün (inkl. Byte-/Bit-Vergleich mit C). In AetherRGB fest
+      als DLL-Referenz auf `lib/AetherMouse` eingebunden. Nie unter Windows gelaufen.
 
 - [x] Aim-Korrektur schnell/langsam und kurz/lang (Profilformat v2, 2026-12-25): Engine, Profilformat,
       C#-Nachbildung (Sample für Sample gegen C geprüft), Profilberechnung mit vier Tabellen. Alle Host-Tests
