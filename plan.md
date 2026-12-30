@@ -14,15 +14,18 @@ ausgelassenen Funktionen) für eine selbstgebaute 2,4-GHz-Wireless-Gaming-Maus m
   nRF52840 / CH569 / CH32V307, als Composite-USB-HID-Gerät (Standard-Maus-Boot/Report-Interface
   + Vendor-Defined HID Feature/Output-Interface, Usage Page 0xFF00).
 - **Optischer Sensor:** PixArt PAW3395DM über SPI (10 MHz im High-Performance-Modus,
-  2–4 MHz im Eco-Modus). Native DPI-Stufen u. a. 800, 900 und 1600 DPI (50-DPI-Schritte über
-  16-Bit-Register `RESOLUTION_X`/`RESOLUTION_Y`).
+  2–4 MHz im Eco-Modus), 50-DPI-Schritte über 16-Bit-Register `RESOLUTION_X`/`RESOLUTION_Y`.
+  Seit Protokoll v7 eine konfigurierbare Tabelle mit sechs Stufen (Standard 400/800/1600/3200/
+  6400/12000 DPI), jede einzeln über AetherRGB abschaltbar (mindestens eine muss aktiv
+  bleiben); nicht mehr fest in der Firmware.
 - **Tasten:** Mechanische Mikroschalter (z. B. Omron D2FC-F-K 50M / D2FC-F-7N 20M) mit
   hardware- bzw. interrupt-gesteuertem **Eager-Debounce** (ca. 4–5 ms Sperrzeit nach erster
   Flanke, sofortige Auslösung).
 - **Mausrad:** Optischer Quadratur-Decoder (2 Phasen A/B mit externen 10-kΩ-Pull-ups, gepulste
   IR-LED über GPIO zum Stromsparen; im Standby komplett aus).
-- **Stromversorgung:** 1S LiPo 500 mAh, AP2112K-3.3 LDO, Spannungsteiler für ADC-Akkumessung
-  (470 kΩ / 470 kΩ + 100 nF).
+- **Stromversorgung:** 1S LiPo 450 mAh, AP2112K-3.3 LDO, Spannungsteiler für ADC-Akkumessung
+  (470 kΩ / 470 kΩ + 100 nF). Die %-Kurve der Firmware beruht auf der Ruhespannung, nicht auf
+  der Kapazität — die Kapazität ist reine Dokumentation, keine Konstante im Code.
 
 ## Betriebsmodi & AetherRGB-Integration
 
@@ -260,6 +263,36 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
       Geräteliste wird bei Verbinden/Trennen sofort neu aufgebaut. Maus 1.5.0, Dongle 1.5.0, Paket
       `firmware/dist/aethermouse-fw-1.5.0-1.5.0.amfw`. Tests: Protokoll 11, Maus 8, Dongle 8 Suiten, Bridge 107. Nicht auf
       Hardware oder unter Windows gelaufen.
+
+- **4 LEDs, 450-mAh-Akku, konfigurierbare DPI-Tabelle, Mausprofil-Geste (2026-12-30, Protokoll v7):**
+  - **LEDs 6 → 4:** `AM_LED_COUNT = 4`, nur vorderes und hinteres Segment jedes WS2812B-Streifens bestückt (Mitte
+    frei). Protokollreihenfolge jetzt links vorne/hinten, rechts vorne/hinten. `render_mouse.py` liefert nur noch
+    vier LED-Positionen (`LEDS_PER_STRIP` bleibt 3 für die Geometrie, bestückt sind Index 0 und 2). Strombegrenzung
+    `AETHER_LED_SUM_MAX` auf ⅓ von Vollweiß für vier LEDs (1020 statt 1530). WAVE-Effekt läuft jetzt über zwei statt
+    drei Positionen je Streifen.
+  - **Akku 500 → 450 mAh:** reine Dokumentationsänderung (Plan, README); die %-Kurve der Firmware basiert auf der
+    Ruhespannung, nicht auf der Kapazität.
+  - **DPI-Tabelle statt dreier fester Stufen:** `am_dpi_table_t`, sechs Stufen (Standard 400/800/1600/3200/6400/
+    12000 DPI, ein Byte pro Stufe = DPI/50), `enabled_mask` schaltet einzelne Stufen ab (mindestens eine muss aktiv
+    bleiben). Neue Config-Seiten `AM_CFG_PAGE_DPI_A/_B`, neue ACK-/HID-Typen `DPI_TABLE` (0x15). DPI-Zyklus
+    (Taste, AetherRGB) überspringt abgeschaltete Stufen (`am_dpi_table_step`). Persistiert in `am_settings_t`
+    (Version 4).
+  - **Mausprofile (Seitentaste halten + Mausrad drehen):** `am_profile_t`, eines je Beleuchtungs-Slot (4), bündelt
+    LED-Slot + optionale DPI-Stufe + optionalen Modus (Eco/Game); Auswahl wechselt alle drei zusammen. Neuer
+    Devcfg-Schalter `AM_DEVCFG_F_PROFILE_SWITCH` (von AetherRGB gesetzt, Standard aus). Neue Config-Seite
+    `AM_CFG_PAGE_PROFILES`, HID-Typ `PROFILES` (0x16). Bekannte Einschränkung: Der Modus-Override eines Profils ist
+    "klebrig" (gilt, bis ein anderes Profil gewählt wird oder sein Modus-Feld "beibehalten" ist) und hat Vorrang vor
+    dem von AetherRGB gesendeten Modus, solange die Geste aktiv ist.
+  - **Bridge/AetherRGB:** `DpiTable`- und `MouseProfile`-Modelle (C#-Port, Vektor-getestet gegen die Firmware),
+    `ButtonStatus` um DPI-Tabelle/Profile erweitert (Protokoll v7, `AM_BTS_F_DPI_*`/`AM_BTS_F_PROF_*`), DPI-Schnellwahl
+    und „Slot je DPI-Stufe“ im Tab „Maus“ jetzt dynamisch für die konfigurierten Stufen (`DpiStageButtons`/
+    `DpiSlotCombos`, Werte/Enable-Status aus der Tabelle). Protokollversion 7, Maus/Dongle-Firmware 1.6.0, Paket
+    `firmware/dist/aethermouse-fw-1.6.0-1.6.0.amfw`.
+  - **Was noch fehlt:** Ein eigener Editor zum Bearbeiten der DPI-Werte/Enable-Flags und der vier Mausprofile
+    (LED-Slot/DPI/Modus je Profil) in der AetherRGB-Oberfläche; aktuell nur über `AetherMouseController.SetDpiTable`/
+    `SetProfiles` ansteuerbar, ohne eigene UI-Karte dafür. Tests: Protokoll 11, Maus 8, Dongle 8 Suiten (C), Bridge
+    107 (C#). Alle drei Firmwares bauen (nRF Connect SDK v3.4.3, RISC-V-Compiler) ohne Fehler/Warnungen. Nicht auf
+    echter Hardware oder unter Windows gelaufen.
 
 ## Offene Punkte, die vor/während der Umsetzung zu klären sind
 

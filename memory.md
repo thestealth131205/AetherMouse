@@ -57,6 +57,14 @@
   Vektoren `ledprof`/`ledr`/`ledsel`), Transfer-Slots `0x10–0x13` + Auswahl `0x1F`, MOTION_EXT-Seite 3, BTN_STATUS v6
   (17 B). UI `AetherMouseView.Rgb.cs`, `MouseShowcase(ledEditor: true)`. AetherRGB (nicht committet): Provider `IsConnected`
   = `MouseConnected`, `MainWindow.xaml.cs` sucht bei `MouseConnectionChanged` neu, neue DLLs. 107 Bridge-Tests.
+  2026-12-30: 4 LEDs, 450-mAh-Akku (nur Doku), konfigurierbare DPI-Tabelle (6 Stufen, einzeln abschaltbar,
+  `am_dpi_table_t`), Mausprofile (Seitentaste halten + Rad drehen, `am_profile_t`, bündelt LED-Slot+DPI+Modus,
+  Schalter `AM_DEVCFG_F_PROFILE_SWITCH`) — Protokoll v7, Maus/Dongle 1.6.0, Paket `aethermouse-fw-1.6.0-1.6.0.amfw`.
+  `render_mouse.py` liefert jetzt 4 LED-Positionen (Mitte je Streifen unbestückt). dotnet liegt unter
+  `~/.dotnet` (nicht im PATH) — Bridge und sogar das WPF-Projekt (`EnableWindowsTargeting=true`) bauen damit
+  auf dem Pi, `dotnet test` läuft echt (keine reine Kompilieraussage). Noch offen: eigener Editor in AetherRGB für
+  DPI-Werte/Enable-Flags und die vier Mausprofile (bisher nur über `AetherMouseController.SetDpiTable`/`SetProfiles`
+  ansteuerbar). Details siehe `plan.md`.
 - **Closed Source vs. öffentliches Repo:** `firmware/`, `shared/`, `host/` sind per
   `.git/info/exclude` ausgeschlossen (Repo ist PUBLIC, laut README ist nur `/case` Open Source).
   Nie ins öffentliche Repo committen. Entscheidung Nutzer 2026-12-24: Code bleibt nur lokal im

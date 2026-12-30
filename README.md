@@ -25,11 +25,11 @@ Details zu Hardware-Vorgaben, Betriebsmodi und Architektur siehe [`plan.md`](./p
 | Komponente      | Bauteil                                           |
 |-----------------|----------------------------------------------------|
 | Maus-MCU        | nRF52840 SuperMini (proprietäres ESB-Funkprotokoll) |
-| Sensor          | PixArt PAW3395DM (SPI, 800/900/1600 DPI u. a.)     |
+| Sensor          | PixArt PAW3395DM (SPI, 6 einstellbare DPI-Stufen, Standard 400–12000) |
 | Tasten          | 5 × Omron D2FC (links, rechts, Mitte, 2 Seitentasten) |
 | Mausrad         | Optischer Quadratur-Encoder (2 × Gabellichtschranke GP1A57HRJ00F) |
-| Beleuchtung     | 6 × WS2812B (zwei Streifen à 3 LEDs unter der Wabenschale) |
-| Akku            | 1S LiPo 602535, Ladeplatine BQ24074                |
+| Beleuchtung     | 4 × WS2812B (zwei Streifen à 2 LEDs unter der Wabenschale) |
+| Akku            | 1S LiPo 602535, 450 mAh, Ladeplatine BQ24074       |
 | Dongle-MCU      | nRF52840 / CH569 / CH32V307 (USB 2.0 High-Speed)   |
 
 ## Betriebsmodi
@@ -65,11 +65,12 @@ Verwaltet, kalibriert und aktiviert wird die Aim-Korrektur komplett über Aether
 
 ## RGB-Beleuchtung
 
-Unter der Wabenschale sitzen zwei LED-Streifen mit je drei WS2812B, die durch die Waben
-nach außen leuchten:
+Unter der Wabenschale sitzen zwei LED-Streifen mit je zwei bestückten WS2812B (vorne und
+hinten, die mittlere Position jedes Streifens bleibt frei), die durch die Waben nach außen
+leuchten:
 
 - **Steuerung über AetherRGB** — sobald die Maus über den Dongle verbunden ist, erscheint
-  sie unter „Effekte & Layout“ als normales RGB-Gerät mit sechs LEDs, jeder Effekt läuft
+  sie unter „Effekte & Layout“ als normales RGB-Gerät mit vier LEDs, jeder Effekt läuft
   auch auf der Maus. Auf der Effekt-Fläche liegen die LEDs an ihrer echten Position.
 - **Beleuchtungsprofile auf der Maus** — die Maus speichert vier eigene Profile (Statisch,
   Atmen, Farbwechsel, Regenbogen-Welle) mit Tempo, Helligkeit und einer eigenen Farbe je
@@ -83,6 +84,17 @@ nach außen leuchten:
   aus, ihre Versorgung ist dann komplett abgeschaltet. Ohne AetherRGB und ohne aktives
   Profil bleiben sie ebenfalls dunkel.
 - **Kein Einfluss auf das Polling** — die Beleuchtung bremst die 8-kHz-Abfrage nicht aus.
+
+## DPI-Stufen und Mausprofile
+
+Die Maus hat sechs DPI-Stufen, Standard 400/800/1600/3200/6400/12000. In AetherRGB lässt sich
+jede Stufe auf einen eigenen Wert setzen und einzeln abschalten (mindestens eine bleibt immer
+aktiv) — die DPI-Taste bzw. AetherRGB springt dann nur noch zwischen den aktiven Stufen.
+
+Mit einem Schalter in AetherRGB aktiviert, wechselt eine Seitentaste gehalten + Mausrad drehen
+direkt an der Maus das **Mausprofil**: Eines der vier Profile legt eine Beleuchtung, eine
+DPI-Stufe und einen Modus (Eco/Game) fest; Aktivieren schaltet alle drei zusammen um. Die
+Profile werden auf der Maus gespeichert und wirken auch ohne AetherRGB.
 
 ## Tastenbelegung und Makros
 
