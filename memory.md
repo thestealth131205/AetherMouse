@@ -62,9 +62,11 @@
   Schalter `AM_DEVCFG_F_PROFILE_SWITCH`) — Protokoll v7, Maus/Dongle 1.6.0, Paket `aethermouse-fw-1.6.0-1.6.0.amfw`.
   `render_mouse.py` liefert jetzt 4 LED-Positionen (Mitte je Streifen unbestückt). dotnet liegt unter
   `~/.dotnet` (nicht im PATH) — Bridge und sogar das WPF-Projekt (`EnableWindowsTargeting=true`) bauen damit
-  auf dem Pi, `dotnet test` läuft echt (keine reine Kompilieraussage). Noch offen: eigener Editor in AetherRGB für
-  DPI-Werte/Enable-Flags und die vier Mausprofile (bisher nur über `AetherMouseController.SetDpiTable`/`SetProfiles`
-  ansteuerbar). Details siehe `plan.md`.
+  auf dem Pi, `dotnet test` läuft echt (keine reine Kompilieraussage). Nachgezogen (selbes Datum): Editor in
+  AetherRGB — Karten „DPI-Einstellungen“ (6 Stufen, Wert + Enable-Haken) und „Mausprofile“ (4× DPI-Stufe + Modus)
+  im Tab „Maus“, plus Haken „Seitentaste+Rad wechselt Profil“ bei den Geräte-Einstellungen, alle mit
+  Übernehmen/Werte der Maus/Standardwerte wie die bestehenden Karten. DLLs per `update-aetherrgb.sh` aktualisiert,
+  AetherRGB baut und `dotnet test` (107) läuft grün. Details siehe `plan.md`.
 - **Closed Source vs. öffentliches Repo:** `firmware/`, `shared/`, `host/` sind per
   `.git/info/exclude` ausgeschlossen (Repo ist PUBLIC, laut README ist nur `/case` Open Source).
   Nie ins öffentliche Repo committen. Entscheidung Nutzer 2026-12-24: Code bleibt nur lokal im

@@ -288,11 +288,15 @@ vollständig und produktionsreif ausgeliefert werden, nicht als Gerüst zum spä
     und „Slot je DPI-Stufe“ im Tab „Maus“ jetzt dynamisch für die konfigurierten Stufen (`DpiStageButtons`/
     `DpiSlotCombos`, Werte/Enable-Status aus der Tabelle). Protokollversion 7, Maus/Dongle-Firmware 1.6.0, Paket
     `firmware/dist/aethermouse-fw-1.6.0-1.6.0.amfw`.
-  - **Was noch fehlt:** Ein eigener Editor zum Bearbeiten der DPI-Werte/Enable-Flags und der vier Mausprofile
-    (LED-Slot/DPI/Modus je Profil) in der AetherRGB-Oberfläche; aktuell nur über `AetherMouseController.SetDpiTable`/
-    `SetProfiles` ansteuerbar, ohne eigene UI-Karte dafür. Tests: Protokoll 11, Maus 8, Dongle 8 Suiten (C), Bridge
-    107 (C#). Alle drei Firmwares bauen (nRF Connect SDK v3.4.3, RISC-V-Compiler) ohne Fehler/Warnungen. Nicht auf
-    echter Hardware oder unter Windows gelaufen.
+  - **Editor in AetherRGB nachgezogen (2026-12-30):** Neue Karte „DPI-Einstellungen“ im Tab „Maus“ (sechs Stufen,
+    DPI-Wert per Combo in 50-DPI-Schritten, Enable-Haken je Stufe, Übernehmen/Werte der Maus/Standardwerte, wie
+    bei den Geräte-Einstellungen). Neue Karte „Mausprofile“ (vier Zeilen, DPI-Stufe + Modus je Profil, gleiches
+    Apply/Revert/Defaults-Schema). Geräte-Einstellungen um den Haken „Seitentaste + Mausrad wechselt Profil“
+    (`AM_DEVCFG_F_PROFILE_SWITCH`) erweitert. Alle drei Karten zeigen den Übertragungsstand (geändert/wird
+    übertragen/Werte der Maus) und weisen bei zu alter Dongle-Firmware (< Protokoll v7) darauf hin. Bridge-DLLs neu
+    gebaut und per `update-aetherrgb.sh` nach `AetherRGB/lib/AetherMouse` kopiert; AetherRGB baut damit ohne
+    Fehler/Warnungen. Tests: Protokoll 11, Maus 8, Dongle 8 Suiten (C), Bridge 107 (C#), alle grün. Nicht auf echter
+    Hardware oder unter Windows gelaufen.
 
 ## Offene Punkte, die vor/während der Umsetzung zu klären sind
 
